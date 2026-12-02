@@ -1,41 +1,11 @@
-﻿map;
+(* SML examples consolidated from SMLslides.pdf.
+   The slides contain a few incomplete/OCR-damaged fragments; those are
+   reconstructed as valid Standard ML while preserving the intended examples.
+   Run with Standard ML of New Jersey (sml) or another SML implementation. *)
 
-fun length(L) = if (L=nil) then 0 else 1+length(tl(L));
-
-(*double all*)
-
-(* filter_even - fucnction that keeps only the even numbers in a list*)
-(* fun gcd(L) = if  then else if then else ; *)
-fun filter_even(L) = if L = [] then [] 
-else if hd(L) mod 2 = 0 then hd(L)::filter_even(tl(L))
-else filter_even(tl(L));
-
-(*sum_list - function that sums the elements of a list*)
-(*fun sum_list(L) = if L = [] then [] else *)
-
-(*Pattern Matching*)
-fun fact(0) = 1
-| fact(n) = n * fact(n-1);
-
-fun length(nil) = 0
-  | length(h::t) = 1 + length(t);
-
-fun concat([],L) = L
-  | concat(h::t, L) = [h];
-
-(*  | concat(h::t, L) = ;*)
-
-fun f(x,y) = if x = 0 then nil else [y]::[y]::nil;
-
-
-fun sum([],L) = L
-  | sum(h::t, L) = [h];
-
-datatype 'a BinaryTree = btempty | bt of 'a * 'a BinaryTree * 'a BinaryTree;
-
-val T1 = bt(1,btempty, btempty);
-
-val T2 = bt(2, bt(3, btempty, btempty), bt(4, btempty, btempty));
+(* --------------------------------------------------------------- *)
+(* 1. Basic expressions, values, and simple functions                *)
+(* --------------------------------------------------------------- *)
 
 val three = 3;
 val five = 3 + 2;
@@ -54,14 +24,23 @@ fun max3 (x : int, y : int, z : int) =
     else if y > z then y
     else z;
 
+(* --------------------------------------------------------------- *)
+(* 2. Recursion                                                      *)
+(* --------------------------------------------------------------- *)
 
 fun factorial 0 = 1
   | factorial n = n * factorial (n - 1);
 
+(* Euclid's subtraction algorithm, as in the slides.
+   Inputs are expected to be positive integers. *)
 fun gcd (m : int, n : int) =
     if m = n then n
     else if m > n then gcd (m - n, n)
     else gcd (m, n - m);
+
+(* --------------------------------------------------------------- *)
+(* 3. Tuples                                                         *)
+(* --------------------------------------------------------------- *)
 
 val t1 = (1, 2, 3);
 val t2 = (4, (5.0, 6));
@@ -72,6 +51,9 @@ val tupleExample2 = #2 t2;
 val tupleExample3 = #2 (#2 t2);
 val tupleExample4 = #3 t3;
 
+(* --------------------------------------------------------------- *)
+(* 4. Lists and list operations                                      *)
+(* --------------------------------------------------------------- *)
 
 val intListExample = [1, 2, 3];
 val boolListExample = [true, false, true];
@@ -82,6 +64,7 @@ val tailExample = tl [1, 2, 3];
 val consExample = 1 :: [2, 3];
 val appendExample = [1, 2] @ [3, 4];
 
+(* Recursive list concatenation, length, element doubling, and reverse. *)
 fun concat ([], ys) = ys
   | concat (x :: xs, ys) = x :: concat (xs, ys);
 
@@ -94,17 +77,27 @@ fun doubleall [] = []
 fun reverse [] = []
   | reverse (x :: xs) = reverse xs @ [x];
 
+(* Pattern-matching version of reverse from the slides. *)
 fun reverse1 [] = []
   | reverse1 (x :: xs) = reverse1 xs @ [x];
+
+(* --------------------------------------------------------------- *)
+(* 5. Higher-order and curried functions                              *)
+(* --------------------------------------------------------------- *)
 
 fun apply (f, []) = []
   | apply (f, x :: xs) = f x :: apply (f, xs);
 
 fun square (x : int) = x * x;
 
+(* Curried exponentiation: exp1 x y computes x raised to y.
+   As in the slides, y is expected to be a nonnegative integer. *)
 fun exp1 x 0 = 1
   | exp1 x y = x * exp1 x (y - 1);
 
+(* --------------------------------------------------------------- *)
+(* 6. User-defined recursive datatype: natural numbers                 *)
+(* --------------------------------------------------------------- *)
 
 datatype Nat = Zero | Suc of Nat;
 
@@ -117,8 +110,13 @@ fun times n Zero = Zero
 fun natint Zero = 0
   | natint (Suc n) = natint n + 1;
 
+(* Converts nonnegative integers to Nat. *)
 fun intnat 0 = Zero
   | intnat n = Suc (intnat (n - 1));
+
+(* --------------------------------------------------------------- *)
+(* 7. Binary trees, lookup, and traversals                             *)
+(* --------------------------------------------------------------- *)
 
 datatype 'a BinaryTree =
     btempty
@@ -135,6 +133,7 @@ exception LabelOfEmptyTree;
 fun label btempty = raise LabelOfEmptyTree
   | label (bt (value, _, _)) = value;
 
+(* Binary-search-tree lookup; tree values are assumed to obey BST order. *)
 fun lookup (btempty, _) = false
   | lookup (bt (root : int, left, right), x : int) =
       if x = root then true
@@ -153,6 +152,7 @@ fun postorder btempty = []
   | postorder (bt (root, left, right)) =
       (postorder left @ postorder right) @ [root];
 
+(* Sample binary trees from the slides. *)
 val Tree =
     bt (2, btempty,
         bt (3, btempty,
@@ -167,6 +167,7 @@ val Tree2 = bt (5, bt (1, btempty, btempty), btempty);
 val Tree3 = bt (7, bt (4, btempty, btempty),
                     bt (12, btempty, btempty));
 
+(* Expression tree shown in the slides. *)
 val Expression =
     bt ("+",
         bt ("*",
@@ -180,6 +181,7 @@ val Expression =
             bt ("1", btempty, btempty),
             bt ("6", btempty, btempty)));
 
+(* Another expression tree from the slides. *)
 val Tree4 =
     bt ("*",
         bt ("/",
@@ -193,7 +195,9 @@ val Tree4 =
                 bt ("b", btempty, btempty)),
             bt ("3", btempty, btempty)));
 
-
+(* --------------------------------------------------------------- *)
+(* 8. Three grouped test cases                                         *)
+(* --------------------------------------------------------------- *)
 
 fun assertTrue (description, condition) =
     if condition then print ("PASS: " ^ description ^ "\\n")
