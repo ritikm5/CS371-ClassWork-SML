@@ -37,7 +37,6 @@ val T1 = bt(1,btempty, btempty);
 
 val T2 = bt(2, bt(3, btempty, btempty), bt(4, btempty, btempty));
 
-
 val three = 3;
 val five = 3 + 2;
 val eight = three + five;
@@ -63,7 +62,6 @@ fun gcd (m : int, n : int) =
     if m = n then n
     else if m > n then gcd (m - n, n)
     else gcd (m, n - m);
-
 
 val t1 = (1, 2, 3);
 val t2 = (4, (5.0, 6));
@@ -103,8 +101,98 @@ fun apply (f, []) = []
   | apply (f, x :: xs) = f x :: apply (f, xs);
 
 fun square (x : int) = x * x;
+
 fun exp1 x 0 = 1
   | exp1 x y = x * exp1 x (y - 1);
+
+
+datatype Nat = Zero | Suc of Nat;
+
+fun plus n Zero = n
+  | plus n (Suc p) = Suc (plus n p);
+
+fun times n Zero = Zero
+  | times n (Suc p) = plus (times n p) n;
+
+fun natint Zero = 0
+  | natint (Suc n) = natint n + 1;
+
+fun intnat 0 = Zero
+  | intnat n = Suc (intnat (n - 1));
+
+datatype 'a BinaryTree =
+    btempty
+  | bt of 'a * 'a BinaryTree * 'a BinaryTree;
+
+fun leftSubtree btempty = btempty
+  | leftSubtree (bt (_, left, _)) = left;
+
+fun rightSubtree btempty = btempty
+  | rightSubtree (bt (_, _, right)) = right;
+
+exception LabelOfEmptyTree;
+
+fun label btempty = raise LabelOfEmptyTree
+  | label (bt (value, _, _)) = value;
+
+fun lookup (btempty, _) = false
+  | lookup (bt (root : int, left, right), x : int) =
+      if x = root then true
+      else if x <= root then lookup (left, x)
+      else lookup (right, x);
+
+fun inorder btempty = []
+  | inorder (bt (root, left, right)) =
+      inorder left @ (root :: inorder right);
+
+fun preorder btempty = []
+  | preorder (bt (root, left, right)) =
+      root :: (preorder left @ preorder right);
+
+fun postorder btempty = []
+  | postorder (bt (root, left, right)) =
+      (postorder left @ postorder right) @ [root];
+
+val Tree =
+    bt (2, btempty,
+        bt (3, btempty,
+            bt (7,
+                bt (6,
+                    bt (5, btempty, btempty),
+                    btempty),
+                bt (8, btempty, btempty)));
+
+val Tree1 = bt (3, btempty, btempty);
+val Tree2 = bt (5, bt (1, btempty, btempty), btempty);
+val Tree3 = bt (7, bt (4, btempty, btempty),
+                    bt (12, btempty, btempty));
+
+val Expression =
+    bt ("+",
+        bt ("*",
+            bt ("+",
+                bt ("2", btempty, btempty),
+                bt ("5", btempty, btempty)),
+            bt ("*",
+                bt ("3", btempty, btempty),
+                bt ("4", btempty, btempty))),
+        bt ("*",
+            bt ("1", btempty, btempty),
+            bt ("6", btempty, btempty)));
+
+val Tree4 =
+    bt ("*",
+        bt ("/",
+            bt ("-",
+                bt ("7", btempty, btempty),
+                bt ("a", btempty, btempty)),
+            bt ("5", btempty, btempty)),
+        bt ("exp",
+            bt ("+",
+                bt ("a", btempty, btempty),
+                bt ("b", btempty, btempty)),
+            bt ("3", btempty, btempty)));
+
 
 
 fun assertTrue (description, condition) =
@@ -124,9 +212,19 @@ fun testCase2 () =
      assertTrue ("reverse", reverse [1, 2, 3] = [3, 2, 1]);
      assertTrue ("apply square", apply (square, [2, 3, 4]) = [4, 9, 16]));
 
+fun testCase3 () =
+    (assertTrue ("Nat to int", natint (Suc (Suc (Suc Zero))) = 3);
+     assertTrue ("int to Nat", natint (intnat 3) = 3);
+     assertTrue ("tree lookup present", lookup (Tree, 6));
+     assertTrue ("tree lookup absent", not (lookup (Tree, 1)));
+     assertTrue ("inorder expression",
+                 inorder Expression =
+                 ["2", "+", "5", "*", "3", "*", "4", "+", "1", "*", "6"]));
 
 val _ = print "\\n--- Test Case 1: Basic functions and recursion ---\\n";
 val _ = testCase1 ();
 val _ = print "\\n--- Test Case 2: List and higher-order functions ---\\n";
 val _ = testCase2 ();
 val _ = print "\\n--- Test Case 3: Datatypes and binary trees ---\\n";
+val _ = testCase3 ();
+val _ = print "\\nAll three test cases passed.\\n";
